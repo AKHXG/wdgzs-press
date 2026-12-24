@@ -1,0 +1,76 @@
+{
+ "version": "WDGZS-20261223-0001",
+ "hidden": "WUDING-37-7F3A",
+ "copies": [
+  {
+   "code": "C-0001-0001-CW",
+   "seq": 1,
+   "licensee": "无定书房",
+   "level": 0,
+   "level_name": "母版 · 作者自留",
+   "parent": null,
+   "date": "2026-12-25",
+   "scope": "作者自留",
+   "note": "",
+   "status": "master",
+   "file": "小说写作全谱-C-0001-0001-CW.pdf",
+   "bytes": 3959418
+  },
+  {
+   "code": "C-0001-0002-1A",
+   "seq": 2,
+   "licensee": "编辑部",
+   "level": 1,
+   "level_name": "一级授权",
+   "parent": "C-0001-0001-CW",
+   "date": "2026-12-25",
+   "scope": "内部审读，不得外传",
+   "note": "",
+   "status": "valid",
+   "file": "小说写作全谱-C-0001-0002-1A.pdf",
+   "bytes": 3959974
+  },
+  {
+   "code": "C-0001-0003-F5",
+   "seq": 3,
+   "licensee": "读者 A",
+   "level": 2,
+   "level_name": "二级授权",
+   "parent": "C-0001-0002-1A",
+   "date": "2026-12-25",
+   "scope": "个人阅读",
+   "note": "",
+   "status": "valid",
+   "file": "小说写作全谱-C-0001-0003-F5.pdf",
+   "bytes": 3959974
+  },
+  {
+   "code": "C-0001-0004-73",
+   "seq": 4,
+   "licensee": "持书人",
+   "level": 1,
+   "level_name": "一级授权",
+   "parent": "C-0001-0001-CW",
+   "date": "2026-12-25",
+   "scope": "本人阅读，可自行核验",
+   "note": "",
+   "status": "valid",
+   "file": "小说写作全谱-C-0001-0004-73.pdf",
+   "bytes": 3959974
+  },
+  {
+   "code": "C-0001-0005-Y2",
+   "seq": 5,
+   "licensee": "读者 B",
+   "level": 2,
+   "level_name": "二级授权",
+   "parent": "C-0001-0004-73",
+   "date": "2026-12-25",
+   "scope": "由持书人转授，个人阅读",
+   "note": "",
+   "status": "valid",
+   "file": "小说写作全谱-C-0001-0005-Y2.pdf",
+   "bytes": 3960251
+  }
+ ]
+}
