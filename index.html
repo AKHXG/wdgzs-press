@@ -134,7 +134,7 @@ body.lock{overflow:hidden}
     <div class="codes">
       <div class="code"><b>一 · 总编号</b><span>版权页「版本号」一行，形如 WDGZS-20261223-0001。它认定的是版次。</span></div>
       <div class="code"><b>二 · 隐藏编号</b><span>没有任何一页印着它。在阅读器里选中版权页上方那块空白，复制出来即是。它认定的是这一册本身。</span></div>
-      <div class="code"><b>三 · 副本码</b><span>页脚左下角那串极小的 C-0001-0003-F5。它认定的是这一份文件，以及它被发给谁、经谁转发。</span></div>
+      <div class="code"><b>三 · 副本码</b><span>页脚左下角那串极小的 C-0001-0000-XX。它认定的是这一份文件，以及它被发给谁、经谁转发。</span></div>
     </div>
 
     <div class="cta">
@@ -150,8 +150,9 @@ body.lock{overflow:hidden}
     <p>母版只有一份，作者自留。要发给别人，就从母版派生一份新副本，发一枚新码，登记一行台账。对方要再转给第三个人，同样再派生、再发码、再登记——新码的「上级」写着上一枚码。</p>
     <p>于是每一份文件都不同，文件指纹也不同。同一本书在你手上和在别人手上，页脚那串码不一样；两串码一比对，谁在第几手，台账上写得清清楚楚。</p>
     <p>授权转发与私自转发，区别不在于有没有码，而在于这枚码在不在台账里。授权的那枚在，私自派生出来的那枚不在——核验会直接告诉你「未登记」。</p>
+    <p>台账本身是加密的。它用你手里那两段编号派生的密钥封装（PBKDF2 十五万次，AES-256-GCM），所以任何人把这一页的源码全部拷走，也只拿到一团密文——没有那本书，就解不开那张表。这一步同时是核验：密钥不对，解密当场失败。</p>
     <div class="chain">
-      <span class="node">母版 C-0001-0001-CW</span><span class="arrow">→</span><span class="node">一级授权</span><span class="arrow">→</span><span class="node">二级授权</span>
+      <span class="node">母版 C-0001-0000-XX</span><span class="arrow">→</span><span class="node">一级授权</span><span class="arrow">→</span><span class="node">二级授权</span>
     </div>
   </div>
 </section>
@@ -205,8 +206,30 @@ body.lock{overflow:hidden}
 
 <script>
 (function(){
-  var REG = {"version": "WDGZS-20261223-0001", "hidden": "WUDING-37-7F3A", "copies": [{"code": "C-0001-0001-CW", "seq": 1, "licensee": "无定书房", "level": 0, "level_name": "母版 · 作者自留", "parent": null, "date": "2026-12-25", "scope": "作者自留", "note": "", "status": "master", "file": "小说写作全谱-C-0001-0001-CW.pdf", "bytes": 3959418}, {"code": "C-0001-0002-1A", "seq": 2, "licensee": "编辑部", "level": 1, "level_name": "一级授权", "parent": "C-0001-0001-CW", "date": "2026-12-25", "scope": "内部审读，不得外传", "note": "", "status": "valid", "file": "小说写作全谱-C-0001-0002-1A.pdf", "bytes": 3959974}, {"code": "C-0001-0003-F5", "seq": 3, "licensee": "读者 A", "level": 2, "level_name": "二级授权", "parent": "C-0001-0002-1A", "date": "2026-12-25", "scope": "个人阅读", "note": "", "status": "valid", "file": "小说写作全谱-C-0001-0003-F5.pdf", "bytes": 3959974}, {"code": "C-0001-0004-73", "seq": 4, "licensee": "持书人", "level": 1, "level_name": "一级授权", "parent": "C-0001-0001-CW", "date": "2026-12-25", "scope": "本人阅读，可自行核验", "note": "", "status": "valid", "file": "小说写作全谱-C-0001-0004-73.pdf", "bytes": 3959974}, {"code": "C-0001-0005-Y2", "seq": 5, "licensee": "读者 B", "level": 2, "level_name": "二级授权", "parent": "C-0001-0004-73", "date": "2026-12-25", "scope": "由持书人转授，个人阅读", "note": "", "status": "valid", "file": "小说写作全谱-C-0001-0005-Y2.pdf", "bytes": 3960251}]};
-  var K1 = 2517064861, K2 = 1763651460;
+  var SEAL = {"v": 1, "iter": 150000, "salt": "V0RHWlMtUFJFU1MtU0FMVC0yMDI2", "iv": "bL2kRmDNUYKNz0ED", "ct": "Mq8xU6SkUEzn+uzeGvxYIg8b3N3wo2ULZiBgby/cX5WgvfEqQcEUhHF9y/AYAMZf/V1vv0t6RNUo5pyz0nZWKB5mM6NW97JPS3yi2Ak/DSq19ZR2L3xKhjintTDy14rhg2AkzOQwLmbCMFn9vn6mDpBA4vF4d9IBnsvf92PIMHdQz5Od45H6yZ5wclQsRC4w+I0c3NvSx8ytZpI69d0FGKl/VdtNdVcxno6w/utzu1spk/jGTIz1A0z4+Hqtq3KtwCr4C077N3ndxrM1RhzgOzQsi93o7K+VfcRTgSLWTubSS8yaXcncaa/ckGeihqd2LBtWK3jKpFq7CAdhHEZQuGKByPFEVjAHm84ok3ca8ddS+gUf95fHwn0SQXNAyIPxUJm+9d6qhwKsfpQ/GBO2Sdp0JNjat/u4mdGvhVugR+KCHpLQnlPwsrW0SFec5ALBVGkcR2/P+ELv4aAhkScYIhzT2ktUBo2euqADfVAQjdwpsAiOQS3IOd0Qeo9yBY8+G1SoEF/B4kUeSZ6erRHq4NBe48I3MMwZPuNWHM0K0WomON9Xw9xY+GWXrfeDi7cLwv7R8TfTQQ+Rhg6SQFpKMLrZI8TCzWi45ABXpKZcOvPe7bl/2MGmPabjgQhHJJkrUdjBpMF42TToUtYynUf7Zm6tV8uhfkJcVD6Xxu2WmW5AgqmVgoLr2wA8owibSKZshC4Hsr2rYCBKXZms8vgROLD/2BfzAuiPCw9t4HwVQlRxnK+s8n+nrT+ZD6IargmyHatYV6p2aiue6taQbOi01Z5z09eqr+8NkTV6WLcOf9LI4np2yjLwnMXK+OQL7w5lAhfmS+8gbY7tppx33cUgEkq3DT7UEgZy3HRPE3OCLXEAcBBJxdSauUs84SArve2AnqoeGRcKXx8fUgFxWpjsKfuGfOvshqD3zQPmzPTRcPKVpWvrPWVnmgqYr13ryU6naXbwoLwUtPbP1n0vI3bREENd+CxvO4T6VPujaZksZUXu8ztGUb82dsCrm0V9t2Vw3nBOLEbuOAm5JlxCnH9f6pTQcmr1w8bjOI4rQFOmxuWg6tskhx+3vdl2apuEHqZhDVaYnrtImLusC9Kxnm3wYp7RHc86YbQtKOdpQwz/sovr8DA07TZ44Pbpb009eumLOk4qxKw4bKDpumBgoLLWpVF423SWOeyWhxKVL1EtbXIZ0qd/xXYjb6KDTxNfdT+ynrgNzvGo0Lr5hFdHoIZ2vNbpss7fhf4l4Z+IDOR4FjdWvDu+kvoPkz/MoNfXEFXH1DLXbnQfU06ljVClwgc0T3hjHDk74vYbNBKRk/K8x4tFPYmn6m3yyucvy9OTROKGsjvZleIf5N9RWTmo8tOBaUUVhAGoy/lx7FzrD3762+sQRigqziPXL7z798pEfpOgH3JBPs1tl+9Q6/KY340Gsv1IFN16F+/rY1HRL2uxzGi0UQRd8Qv91beIEFK5mQNZjG06Oy2ZE1CpSkbjqKuP77jcSMiGGC/w7IatbVv3Iy7y9mSH3Z342vGaIxW+tOgUI3XbyUTybac6cEWhflNLw8l5uiO2P7jhRbFYQ7njRnz0xxUH81ZZFbC7H5KyaAfxg5bGED934iihI96GhOev/QKoxVTVoWqw1tciSULSh4d59g+hG8syKKesfOUex5Jqtxt2CpI6Hp7uGAP5cxYnU3tsnnJL1UQyIHrKsTpGyQ3wf2vgPpnFCW4aQ37PJIJZkrlUpvdWvbbBrnOr9L1kuVPasnWj5A1eVbm81G/27jLFm3GTc4tKLcT2ozM3UjJu5ljcK/El7P/t5PGVhot0jfF5jxwjc/uMfsgHphDnSCnKSSq/V8HNo2fvt22oE2Ck4Sc8g8yi9LJ+RUauY4Mr/ute", "note": "encrypted ledger; key derived from two codes printed in the book"};
+  var REG = null, P1 = "";
+  var K1 = 2517064861;
+
+  function b64(s){
+    var bin = atob(s), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+  function unlock(pw){
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"])
+      .then(function(base){
+        return crypto.subtle.deriveKey(
+          {name: "PBKDF2", salt: b64(SEAL.salt), iterations: SEAL.iter, hash: "SHA-256"},
+          base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+      })
+      .then(function(key){
+        return crypto.subtle.decrypt({name: "AES-GCM", iv: b64(SEAL.iv)}, key, b64(SEAL.ct));
+      })
+      .then(function(buf){
+        return JSON.parse(new TextDecoder().decode(buf));
+      });
+  }
 
   function h(s){
     var x = 5381;
@@ -221,12 +244,7 @@ body.lock{overflow:hidden}
     return null;
   }
   function mask(n){
-    if (!n) return "\u2014";
-    var s = n.replace(/[\uFF08(].*?[\uFF09)]/g, "").trim();
-    if (!s) s = n;
-    if (s.length <= 2) return s;
-    if (s.length <= 4) return s.charAt(0) + "**" + s.charAt(s.length - 1);
-    return s.charAt(0) + "**";
+    return n || "\u2014";   /* 台账已加密，解密后即公开真名 */
   }
   function chainOf(rec){
     var out = [], cur = rec, g = 0;
@@ -252,9 +270,9 @@ body.lock{overflow:hidden}
     "",
     "第一段，总编号：版权页「版本号」那一行，形如 WDGZS-YYYYMMDD-XXXX。分隔符可以省略。",
     "第一段通过。第二段，隐藏编号：没有任何一页印着它——在阅读器里选中版权页上方那块空白，复制出来即是。",
-    "第二段通过。第三段，副本码：看页脚左下角那串极小的字，形如 C-0001-0003-F5；也可以从版权页隐形层复制。"
+    "第二段通过。第三段，副本码：看页脚左下角那串极小的字，形如 C-0001-0000-XX；也可以从版权页隐形层复制。"
   ];
-  var PH = ["", "WDGZS-20261223-0001", "在版权页上方空白处选中复制", "C-0001-0003-F5"];
+  var PH = ["", "WDGZS-20261223-0001", "在版权页上方空白处选中复制", "C-0001-0000-XX"];
 
   function setStep(n){
     step = n;
@@ -325,12 +343,21 @@ body.lock{overflow:hidden}
     var raw = inp.value, v = nz(raw);
     if (!v) { fail("请先输入。"); return; }
     if (step === 1) {
-      if (h(v) === K1) { setStep(2); try { inp.focus(); } catch(e){} }
+      if (h(v) === K1) { P1 = v; setStep(2); try { inp.focus(); } catch(e){} }
       else fail("总编号不符。核对版权页上的版本号，字母数字之外的符号可以不打。");
-    } else if (step === 2) {
-      if (h(v) === K2) { setStep(3); try { inp.focus(); } catch(e){} }
-      else fail("隐藏编号不符。它只在版权页的隐形层里，页面上看不见。");
-    } else {
+      return;
+    }
+    if (step === 2) {
+      if (!window.crypto || !crypto.subtle) { fail("核验需要 https 环境。"); return; }
+      msg.textContent = "正在解密台账……";
+      unlock(P1 + "|" + v).then(function(reg){
+        REG = reg; setStep(3); try { inp.focus(); } catch(e){}
+      }).catch(function(){
+        fail("两段编号对不上同一册。密钥由这两段派生，解密失败即编号不符。");
+      });
+      return;
+    }
+    {
       var rec = find((raw || "").toUpperCase().trim().replace(/\s+/g, ""));
       if (!rec) rec = find((raw || "").toUpperCase().replace(/[^0-9A-Z\-]/g, ""));
       if (rec) { renderPass(rec); }
